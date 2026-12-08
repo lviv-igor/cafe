@@ -181,19 +181,16 @@ function App() {
     <main className="app-shell">
       <header className="brandbar">
         {logoAvailable ? <img className="brand-logo" src={assetUrl('images/fuse-cafe-logo.webp')} alt="FUSE CAFÉ" onError={() => setLogoAvailable(false)} /> : <span className="brand-wordmark" aria-label="FUSE CAFÉ">FUSE<br />CAFÉ</span>}
-        <div className="brand-copy"><span className="eyebrow">РАЗОМ СМАЧНІШЕ</span><p>спільне замовлення вареників</p></div>
-        <span className="brand-spark" aria-hidden="true">✳</span>
+        <h1>Які вареники<br />тобі <span>взяти?</span></h1>
       </header>
 
       {lockedByServer && <div className="closed-banner" role="status">Замовлення закрито. Побачимось на Фюзі!</div>}
       {errorMessage && !lockedByServer && <div className="error-banner" role="alert"><span>{errorMessage}</span><button onClick={retryConnection} disabled={loading}>{loading ? 'Підключення…' : 'Спробувати ще раз'}</button></div>}
 
       <section className="hero">
-        <span className="hero-label">FUSE CAFÉ · СПІЛЬНИЙ СТІЛ</span>
-        <h1>Які вареники<br />тобі <span>взяти?</span></h1>
         <p className="hero-intro">Фюз пригощає!  Обери, яких вареників і скільки тобі взяти, щоб ми знали, що купити</p>
         <div className="deadline-card">
-          <div className="timer-head"><span className="timer-dot" />{lockedByServer ? 'ЧАС ЗАМОВЛЕННЯ МИНУВ' : 'ДО ЗАКРИТТЯ ЗАМОВЛЕННЯ'}</div>
+          <div className="timer-head"><span className="timer-dot" />{lockedByServer ? 'Замовлення закрито' : 'До закриття замовлення'}</div>
           <div className="countdown" aria-live="off">{countdownText(remaining)}</div>
           <div className="deadline-caption">До четверга, 10 грудня, 16:00 за Києвом</div>
           <svg className="wave" viewBox="0 0 360 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 13 C24 13 24 3 48 3 S72 21 96 21 120 3 144 3 168 21 192 21 216 3 240 3 264 21 288 21 312 3 336 3 348 13 360 13" /></svg>
@@ -202,7 +199,7 @@ function App() {
 
       <section className="table-summary" aria-live="polite">
         <span className="summary-icon" aria-hidden="true">🥟</span>
-        <div><span className="summary-kicker">СПІЛЬНИЙ СТІЛ</span><p>{confirmedCount === 0 ? 'Спільний стіл поки порожній. Додай свою порцію!' : <>На спільному столі вже <strong>{confirmedCount} {ukrainianDumplingWord(confirmedCount)}</strong></>}</p></div>
+        <div><p>{confirmedCount === 0 ? 'Спільний стіл поки порожній. Додай свою порцію!' : <>На спільному столі вже <strong>{confirmedCount} {ukrainianDumplingWord(confirmedCount)}</strong></>}</p></div>
         {confirmedCount > 0 && <span className="summary-count">{confirmedCount}<small> шт.</small></span>}
       </section>
 
@@ -212,24 +209,25 @@ function App() {
       </nav>
 
       {tab === 'menu' ? <section className="menu-section">
-        <div className="section-title"><div><span className="section-kicker">СЬОГОДНІ В МЕНЮ</span><h2>Обирай начинку</h2></div><span className="menu-number">06 ПОЗИЦІЙ</span></div>
-        <div className="menu-grid">{menu.map((item, index) => {
+        <div className="section-title"><div><h2>Обирай начинку</h2></div><span className="menu-number">6 начинок</span></div>
+        <div className="menu-grid">{menu.map((item) => {
           const mine = menuTotal(state.draft, item.id)
           const onTable = menuTotal(state.totals, item.id)
           return <article className="menu-card" key={item.id}>
-            <div className="food-art"><img src={assetUrl(item.image)} alt={item.name} /><span className="food-index">0{index + 1}</span></div>
-            <div className="food-info"><h3>{item.name}</h3>
+            <div className="food-art"><img src={assetUrl(item.image)} alt={item.name} /></div>
+            <div className="food-info">
+              <h3>{item.name}</h3>
               <div className="quantity-line"><span className="mine-label">Мені:</span><div className="stepper"><button aria-label={`Зменшити ${item.name}`} disabled={lockedByServer || saving || mine === 0} onClick={() => updateDraft(item.id, -1)}>−</button><output aria-label={`Моя кількість: ${mine}`}>{mine}</output><button aria-label={`Додати ${item.name}`} disabled={lockedByServer || saving} onClick={() => updateDraft(item.id, 1)}>+</button></div><span className="unit-label">шт.</span></div>
               <p className="table-qty">На спільному столі: <strong>{onTable} шт.</strong></p>
             </div>
           </article>
         })}</div>
       </section> : <section className="table-section">
-        <div className="section-title"><div><span className="section-kicker">РАЗОМ СМАЧНІШЕ</span><h2>Спільний стіл</h2></div><span className="table-badge">{confirmedCount} ШТ.</span></div>
+        <div className="section-title"><div><h2>Спільний стіл</h2></div><span className="table-badge">{confirmedCount} шт.</span></div>
         <p className="table-intro">Усе, що візьмемо разом. Обери порцію в меню — вона з’явиться тут після збереження.</p>
         {savedNotice && <div className="saved-notice" role="status"><span className="saved-check">✓</span><div><strong>Готово! Твоя порція вже на спільному столі</strong><p>Щоб змінити порцію, відкрий це посилання в тому самому браузері</p><button onClick={() => { setTab('menu'); setSheet(true) }}>Змінити мою порцію <span>→</span></button></div><button className="notice-close" aria-label="Закрити повідомлення" onClick={() => setSavedNotice(false)}>×</button></div>}
         <div className="table-list">{menu.map((item, index) => <div className="table-row" key={item.id}><span className="table-row-index">0{index + 1}</span><span className="table-row-name">{item.name}</span><span className="table-row-qty">{menuTotal(state.totals, item.id)} <small>шт.</small></span></div>)}</div>
-        <div className="grand-total"><span>УСЬОГО ВАРЕНИКІВ</span><strong>{confirmedCount}<small> шт.</small></strong></div>
+        <div className="grand-total"><span>Усього вареників</span><strong>{confirmedCount}<small> шт.</small></strong></div>
         <button className="csv-button" onClick={() => downloadCsv(state.totals)}><span aria-hidden="true">↓</span>Завантажити список закупівлі (.csv)</button>
         {!lockedByServer && ownCount > 0 && <button className="edit-order" onClick={() => { setState((current) => ({ ...current, draft: { ...current.ownOrder } })); setTab('menu'); setSheet(true) }}>Змінити мою порцію <span>↗</span></button>}
       </section>}
@@ -243,7 +241,7 @@ function App() {
 
       {sheet && !lockedByServer && <div className="overlay" onMouseDown={(event) => { if (event.target === event.currentTarget && !saving) setSheet(false) }}>
         <section className="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
-          <div className="sheet-handle" /><div className="sheet-top"><div><span className="section-kicker">ТВОЯ ПОРЦІЯ</span><h2 id="sheet-title">Усе правильно?</h2></div><button className="close-sheet" aria-label="Закрити" onClick={() => setSheet(false)}>×</button></div>
+          <div className="sheet-handle" /><div className="sheet-top"><div><h2 id="sheet-title">Твоя порція</h2><p className="sheet-question">Усе правильно?</p></div><button className="close-sheet" aria-label="Закрити" onClick={() => setSheet(false)}>×</button></div>
           <div className="sheet-items">{menu.filter((item) => menuTotal(state.draft, item.id) > 0).map((item) => <div className="sheet-row" key={item.id}><span>{item.name}</span><strong>{menuTotal(state.draft, item.id)} <small>шт.</small></strong></div>)}</div>
           <div className="sheet-total"><span>РАЗОМ</span><strong>{draftCount} шт.</strong></div>
           {ownCount > 0 && <p className="sheet-note">Збереження оновить твою порцію на спільному столі.</p>}
@@ -253,7 +251,7 @@ function App() {
       </div>}
 
       {cancelPrompt && !lockedByServer && <div className="overlay" onMouseDown={(event) => { if (event.target === event.currentTarget && !saving) setCancelPrompt(false) }}><section className="cancel-dialog" role="dialog" aria-modal="true" aria-labelledby="cancel-title"><span className="cancel-mark">×</span><h2 id="cancel-title">Скасувати порцію?</h2><p>Твій вибір буде прибрано зі спільного столу.</p>{errorMessage && <p className="sheet-error" role="alert">{errorMessage}</p>}<button className="confirm-button" disabled={saving} onClick={cancelOrder}>{saving ? 'Скасовуємо…' : 'Так, скасувати порцію'}</button><button className="keep-order" onClick={() => setCancelPrompt(false)}>Залишити як є</button></section></div>}
-      <div className="page-foot">ЗРОБЛЕНО З ТУРБОТОЮ · FUSE CAFÉ <span>✳</span></div>
+      <div className="page-foot">Зроблено з турботою · FUSE CAFÉ <span>✳</span></div>
     </main>
   )
 }
