@@ -209,7 +209,6 @@ function App() {
       </nav>
 
       {tab === 'menu' ? <section className="menu-section">
-        <div className="section-title"><div><h2>Обирай начинку</h2></div><span className="menu-number">6 начинок</span></div>
         <div className="menu-grid">{menu.map((item) => {
           const mine = menuTotal(state.draft, item.id)
           const onTable = menuTotal(state.totals, item.id)

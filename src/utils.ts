@@ -1,7 +1,7 @@
 import { menu } from './data/menu'
 import type { Quantities } from './types'
 
-export const assetUrl = (path: string) => `${import.meta.env.BASE_URL}${path}`
+export const assetUrl = (path: string) => encodeURI(`${import.meta.env.BASE_URL}${path}`)
 
 export const deadline = new Date('2026-12-10T14:00:00Z')
 
